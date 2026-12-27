@@ -1,9 +1,10 @@
 """Shared test set-up.
 
 The tests do not need a display. Thus, this file replaces the GUI library
-and the WiRE reader with empty stand-in modules if they are not installed.
+and the WiRE reader with empty stand-in modules if Python cannot import them
+(for example, if the package or tkinter is not installed).
 """
-import importlib.util
+import importlib
 import sys
 from unittest import mock
 
@@ -15,7 +16,9 @@ import pytest
 matplotlib.use("Agg")
 
 for _name in ("PySimpleGUI", "FreeSimpleGUI", "renishawWiRE"):
-    if importlib.util.find_spec(_name) is None:
+    try:
+        importlib.import_module(_name)
+    except ImportError:
         sys.modules[_name] = mock.MagicMock(name=_name)
 
 
