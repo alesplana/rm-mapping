@@ -49,7 +49,8 @@ def _load(input_path):
         print("Error: " + str(err), file=sys.stderr)
         result = None
     if result is None or result[1] != 0:
-        print("Error: cannot read " + str(input_path) + ". Use a Raman map .txt export or a converted .csv file.", file=sys.stderr)
+        print("Error: cannot read {}. Use a Raman map .txt export or a converted .csv file."
+              .format(input_path), file=sys.stderr)
         return None
     data = result[0]
     print("Read {} spectra with {} wavenumbers.".format(data.shape[0], data.shape[1] - 3))
