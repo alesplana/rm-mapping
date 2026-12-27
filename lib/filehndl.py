@@ -39,28 +39,28 @@ def convert_csv(old_file):
         return new_csv_final, stat
 
     if test1 and file_ext == '.csv':
-        stat = 0
-        test_csv = pd.read_csv(old_file)
-        return test_csv, stat
+        return test_csv, 0
 
     if test1 and test2 and file_ext == '.txt':
-        stat = 0
-        test_csv = pd.read_csv(old_file, sep='\t', header=0)
-        test_csv.columns = ['x', 'y', 'wave', 'intensity', 'z', 'z', 'z']
-        test_csv.drop(['z'], axis=1, inplace=True)
+        try:
+            test_csv = pd.read_csv(old_file, sep='\t', header=0)
+            test_csv.columns = ['x', 'y', 'wave', 'intensity', 'z', 'z', 'z']
+            test_csv.drop(['z'], axis=1, inplace=True)
 
-        test_csv['str'] = test_csv['x'].astype(str) + 'x' + test_csv['y'].astype(str)
-        wn_int = test_csv.iloc[:, 2:5]
-        pv_df = wn_int.pivot(index='str', columns='wave', values='intensity').reset_index().rename_axis(None, axis=1)
+            test_csv['str'] = test_csv['x'].astype(str) + 'x' + test_csv['y'].astype(str)
+            wn_int = test_csv.iloc[:, 2:5]
+            pv_df = wn_int.pivot(index='str', columns='wave', values='intensity').reset_index().rename_axis(None, axis=1)
 
-        xy = test_csv.iloc[:, :2].drop_duplicates().reset_index()
-        xy.drop(['index'], axis=1, inplace=True)
-        xy['str'] = xy['x'].astype(str) + 'x' + xy['y'].astype(str)
+            xy = test_csv.iloc[:, :2].drop_duplicates().reset_index()
+            xy.drop(['index'], axis=1, inplace=True)
+            xy['str'] = xy['x'].astype(str) + 'x' + xy['y'].astype(str)
 
-        new_csv_final = pd.merge(xy, pv_df, on=['str'])
-        return new_csv_final, stat
+            new_csv_final = pd.merge(xy, pv_df, on=['str'])
+        except ValueError:  # for example, two values at the same point and wavenumber
+            print('Invalid File')
+            return [], 1
+        return new_csv_final, 0
 
-    # if not (test_csv.columns == test_1).all() or test_csv.iloc[:, 4:7].mean().notna().all():
-    #    stat = 0
-    #    new_csv_final = {}
-    #    return new_csv_final, stat
+    # The file has a supported extension, but its columns are not correct.
+    print('Invalid File')
+    return [], 1
