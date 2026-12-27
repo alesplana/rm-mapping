@@ -1,6 +1,6 @@
 # last edited: 04/01/2021
 
-import PySimpleGUI as sg
+import FreeSimpleGUI as sg
 import os
 import threading
 import random
@@ -133,8 +133,8 @@ def main_process():
         fn_1 = os.path.basename(values['-DIR-'])
         fn_2 = os.path.basename(values['_PCSV_'])
         # print(event, values)
-        main_window.element('-FILENAME-').Update(fn_1)
-        main_window.element('-FN_2-').Update(fn_2)
+        main_window['-FILENAME-'].update(fn_1)
+        main_window['-FN_2-'].update(fn_2)
 
         if save_handl and not fn_2 == '':
             main_window['_SAVECSV_'].update(disabled=False)
