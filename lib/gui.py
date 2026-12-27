@@ -8,7 +8,7 @@ from pathlib import Path
 from lib import convert_csv
 from lib import pca_initial_ as pca_i
 from lib import pca_final_ as pca_f
-from lib import cluster_variance as kgraph_
+from lib import cl_var_sil as kgraph_
 from lib import kmeans_
 from lib import gen_map
 from lib import res_vbose
@@ -98,7 +98,7 @@ def main_process():
                sg.Button('Open Fig', key='_FIG_OPEN2_', disabled=True, size=(10, 1), visible=False)],
               [sg.Text('_' * 100, justification='center', text_color='gray', size=(100, 2))],  # horizontal separator
               [sg.Text('STEP 3: Cluster using K-Means', font=headFont)],
-              [sg.Text('Identify the optimal value for k using the total distance vs k value graph.')],
+              [sg.Text('Find k with the graph: the elbow of the inertia, or the highest silhouette.')],
               [sg.Button('Show Graph', key='-KGRAPH-', size=(15, 1), disabled=True, button_color=('white', 'green'))],
               [sg.Text('                             ', size=(20, 1)), ],
               [sg.Text('K-Value:', font=head2Font, size=(7, 1)),
