@@ -179,7 +179,7 @@ def gen_map(data, result, cmap, dpi):
     coord_cluster = coord.join(result)
     coord_cluster.columns = ['x', 'y', 'c']
 
-    grid_base = coord_cluster.pivot('y', 'x').values
+    grid_base = coord_cluster.pivot(index='y', columns='x', values='c').values
 
     X = coord_cluster.x.unique()
     X.sort()
@@ -210,7 +210,7 @@ def clavg_fig(coord_cluster_, k, cmap, dpi):
     mean_cl = []
 
     for i in range(k):
-        mean_cl.append(np.mean(coord_cluster_.loc[coord_cluster_['cluster'] == i].iloc[:, 3:-1]) + 0.1 + (i * 1.2))
+        mean_cl.append(coord_cluster_.loc[coord_cluster_['cluster'] == i].iloc[:, 3:-1].mean() + 0.1 + (i * 1.2))
 
     fig = plt.figure(figsize=(15, 8), dpi=dpi)
     for i in range(k):
