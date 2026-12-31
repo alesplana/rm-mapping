@@ -28,7 +28,11 @@ sg.set_options(font=('Helvetica', 11))
 
 def open_and_convert(window, loc):  # worker thread convert csv
     # global new_csv
-    globals()['new_csv'], stat = convert_csv(loc)
+    try:
+        globals()['new_csv'], stat = convert_csv(loc)
+    except Exception as err:  # do not let the worker thread stop with no message
+        print('Cannot read file: ' + str(err))
+        stat = 1
     if stat == 0:
         window.write_event_value('-THREAD-', "** DONE **")
     elif stat == 1:
@@ -88,7 +92,7 @@ def main_process():
                sg.Button('Save', button_color=('white', 'green'), size=(10, 1), key='_SAVECSV_', visible=False)],
               [sg.Text('_' * 100, justification='center', text_color='gray', size=(100, 2))],  # horizontal separator
               [sg.Text('STEP 2: Run Principal Component Analysis', font=headFont)],
-              [sg.Text('Initial PCA Run (20 components)', font=head2Font, size=(25, 1)),
+              [sg.Text('Initial PCA Run (30 components)', font=head2Font, size=(25, 1)),
                sg.Button('Open Scree Plot', button_color=('white', '#e7b416'), key='_PCA1_', size=(23, 1),
                          disabled=True),
                sg.Button('Open Scree Plot', key='_FIG_OPEN1_', disabled=True, size=(15, 1), visible=False)],

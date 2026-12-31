@@ -55,7 +55,8 @@ def pca_initial(data):  # Initial PCA function
 
 def pca_initial_gui(data):  # Initial PCA function (no standardscaler)
     feat = (data.values[:, 3:]).astype('float64')
-    ncom = 30
+    # PCA cannot have more components than spectra or wavenumbers
+    ncom = min(30, feat.shape[0], feat.shape[1])
 
     # Initialise
     skpca1 = sk_pca(n_components=ncom)
@@ -71,7 +72,7 @@ def pca_initial_gui(data):  # Initial PCA function (no standardscaler)
     # create scree plot
 
     fig = plt.figure(dpi=100, figsize=(10,5))
-    plt.bar(range(30), expl_var_1*100, label="Explained Variance %", color='blue', figure=fig)
+    plt.bar(range(ncom), expl_var_1*100, label="Explained Variance %", color='blue', figure=fig)
     plt.xticks(np.arange(len(expl_var_1)), np.arange(1, len(expl_var_1) + 1))
     plt.plot(np.cumsum(expl_var_1)*100, '-o', label='Cumulative variance %', color='green', figure=fig)
     plt.xlabel('PC Number')
