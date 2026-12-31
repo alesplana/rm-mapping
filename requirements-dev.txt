@@ -1,0 +1,6 @@
+# Packages for the automatic tests. The tests do not need the GUI library.
+numpy
+pandas
+scikit-learn
+matplotlib
+pytest
