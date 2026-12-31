@@ -135,27 +135,41 @@ def cluster_variance(data):
     return fig
 
 
-def cluster_variance_sil(data):
-    n = 15
+def cluster_variance_sil(data, k_max=10):
+    """Return a figure with two graphs to help find k.
+
+    Top: inertia (SSE) for each k. Look for the "elbow".
+    Bottom: mean silhouette coefficient for each k. A higher value is better.
+    The silhouette coefficient needs 2 <= k <= number of spectra - 1.
+    """
+    n_samples = len(data)
+    K = list(range(1, min(k_max, n_samples - 1) + 1))
     variances = []
-    kmeans = []
-    K = list(range(2, n + 1))
+    sil_k = []
+    sil = []
 
-    for i in range(2, n + 1):
-        model = KMeans(n_clusters=i, random_state=82, verbose=0).fit(data)
-        label = model.labels_
-        kmeans.append(model)
+    for i in K:
+        model = KMeans(n_clusters=i, random_state=82, n_init=10, verbose=0).fit(data)
         variances.append(model.inertia_)
-        sil_coeff = silhouette_score(data, label, metric='euclidean')
-        print("For n_clusters={}, The Silhouette Coefficient is {}".format(i, sil_coeff))
+        if i >= 2:
+            sil_k.append(i)
+            sil.append(silhouette_score(data, model.labels_, metric='euclidean'))
 
-    # variances,K,n=cluster_variance(10)
+    fig, (ax1, ax2) = plt.subplots(2, 1, sharex=True, dpi=100, figsize=(6, 6))
+    ax1.plot(K, variances, '-o')
+    ax1.set_ylabel("Inertia ( SSE )")
+    ax1.set_title("Elbow method")
 
-    fig = plt.figure(dpi=100)
-    plt.plot(K, variances)
-    plt.ylabel("Inertia ( SSE )")
-    plt.xlabel("K Value")
-    plt.xticks(list(range(2, n + 1)))
+    ax2.plot(sil_k, sil, '-o', color='green')
+    if sil:
+        best = sil_k[int(np.argmax(sil))]
+        ax2.axvline(best, color='gray', linestyle='--', label='Highest: k = ' + str(best))
+        ax2.legend()
+    ax2.set_ylabel("Mean silhouette coefficient")
+    ax2.set_xlabel("K Value")
+    ax2.set_title("Silhouette method")
+    ax2.set_xticks(K)
+    fig.tight_layout()
 
     return fig
 
